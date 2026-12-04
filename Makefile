@@ -1,4 +1,4 @@
-.PHONY: install test lint format typecheck pre-commit ingest index eval
+.PHONY: install test lint format typecheck pre-commit ingest index bm25 vectors eval
 
 install:
 	python -m pip install -r requirements.txt
@@ -25,6 +25,12 @@ ingest:
 
 index:
 	PYTHONPATH=src python scripts/build_index.py
+
+bm25:
+	PYTHONPATH=src python scripts/build_index.py --bm25
+
+vectors:
+	PYTHONPATH=src python scripts/build_index.py --embed --store chroma --bm25
 
 eval:
 	PYTHONPATH=src python scripts/run_eval.py

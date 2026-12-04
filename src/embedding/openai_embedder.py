@@ -22,6 +22,10 @@ class OpenAIEmbedder(BaseEmbedder):
             raise ValueError("OPENAI_API_KEY est requis pour OpenAIEmbedder.")
 
     @property
+    def model_name(self) -> str:
+        return self._model
+
+    @property
     def dimension(self) -> int:
         return 3072 if "large" in self._model else 1536
 

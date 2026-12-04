@@ -4,9 +4,9 @@ Assistant conversationnel francophone qui répond aux questions de droit sénég
 s'appuyant **exclusivement** sur un corpus de codes indexé localement. Chaque réponse est
 sourcée (article, code, page, URL) et accompagnée d'un avertissement juridique.
 
-> **Statut : pipeline d'ingestion (P1) opérationnel.** Les 6 codes sont chargés, nettoyés
-> et découpés en chunks article/annexe/tableau, avec ingestion incrémentale par SHA-256.
-> Embeddings et index (P2) en cours.
+> **Statut : socle ingestion + index (P1/P2) opérationnel.** Les 6 codes sont chargés,
+> nettoyés et découpés en chunks article/annexe/tableau. Embeddings locaux/cloud, cache
+> SQLite, index Chroma/Qdrant, BM25 et manifeste d'index sont en place.
 
 ## Documentation
 
@@ -28,7 +28,7 @@ sourcée (article, code, page, URL) et accompagnée d'un avertissement juridique
 - **Ingestion** : PDF → PyMuPDF/pdftotext → nettoyage → 1 chunk = 1 article (+ alinéas,
   700 tokens / 80 overlap) → JSONL/Markdown, avec état incrémental.
 - **Index** : embeddings (local `bge-m3` / cloud `text-embedding-3-large`) + BM25 →
-  Chroma (local) / Qdrant (prod).
+  Chroma (local) / Qdrant (prod), collections versionnées et manifeste reproductible.
 - **Retrieval** : RAG Fusion (4 variantes) → dense + BM25 → RRF k=60 (0.6/0.4).
 - **Génération** : LLM OpenAI-compatible (Ollama, Groq, OpenAI, Mistral, Azure) → réponse
   citée, refus si sources insuffisantes.

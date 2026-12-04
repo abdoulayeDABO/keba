@@ -61,9 +61,10 @@ kebaa/
 ├── config/              # llm_config.yaml, retriever_config.yaml
 ├── data/                # raw (PDF non versionnés), processed, vectordb
 ├── src/
-│   ├── ingestion/       # loader.py, splitter.py
+│   ├── ingestion/       # loader.py, cleaner.py, state.py
 │   ├── chunking/        # chunker.py, overlap_manager.py, metadata_tagger.py
-│   ├── embedding/       # base_embedder.py, openai_embedder.py, embedding_cache.py
+│   ├── embedding/       # local_embedder.py, openai_embedder.py, cache
+│   ├── indexing/        # chroma_store.py, qdrant_store.py, bm25_index.py
 │   ├── retrieval/       # retriever.py, hybrid_retriever.py
 │   ├── reranking/       # base_reranker.py, cohere_reranker.py
 │   └── generation/      # prompt_builder.py, llm_client.py
@@ -111,7 +112,33 @@ chevauchement (tiktoken si disponible, sinon approximation).
 
 L'ingestion est incrémentale : `data/processed/ingestion_state.json` mémorise le SHA-256
 de chaque document. Utiliser `--force` pour réingérer un document inchangé.
-L'écriture dans Chroma/Qdrant et l'index BM25 sont les étapes suivantes.
+
+Construire l'index BM25 local (sans téléchargement de modèle) :
+
+```bash
+make bm25
+# ou
+PYTHONPATH=src python scripts/build_index.py --bm25
+```
+
+Construire les embeddings et l'index vectoriel (Chroma par défaut) :
+
+```bash
+make vectors
+# équivalent à
+PYTHONPATH=src python scripts/build_index.py --embed --store chroma --bm25
+```
+
+Pour Qdrant :
+
+```bash
+PYTHONPATH=src python scripts/build_index.py --embed --store qdrant --bm25
+```
+
+Le manifeste `data/processed/index_manifest.json` contient le modèle, la dimension, le
+hash du corpus, la version du chunker et les paramètres d'index. Les collections sont
+versionnées par modèle (`kebaa_<modele>_<version>`), donc changer de modèle impose une
+nouvelle version de collection.
 
 ## Tests et qualité
 

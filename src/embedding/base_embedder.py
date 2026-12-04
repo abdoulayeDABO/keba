@@ -7,6 +7,11 @@ from abc import ABC, abstractmethod
 
 class BaseEmbedder(ABC):
     @property
+    def model_name(self) -> str:
+        """Identifiant du modèle, utilisé comme clé de cache."""
+        return type(self).__name__
+
+    @property
     @abstractmethod
     def dimension(self) -> int:
         """Taille des vecteurs produits."""

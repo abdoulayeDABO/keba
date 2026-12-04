@@ -10,6 +10,21 @@ from pathlib import Path
 from typing import Any
 
 from chunking.chunker import ArticleChunk, chunk_by_article
+from embedding.base_embedder import BaseEmbedder
+from embedding.cached_embedder import CachedEmbedder
+from embedding.embedding_cache import EmbeddingCache
+from embedding.local_embedder import LocalEmbedder
+from embedding.openai_embedder import OpenAIEmbedder
+from indexing.chroma_store import ChromaStore
+from indexing.index_builder import (
+    build_bm25,
+    build_manifest,
+    build_records,
+    load_chunk_documents,
+    store_records,
+)
+from indexing.manifest import corpus_hash
+from indexing.qdrant_store import QdrantStore
 from ingestion.cleaner import clean_pages, split_toc_pages
 from ingestion.loader import (
     DocumentLoadError,
@@ -48,6 +63,12 @@ def _write_toc(pages: list[Any], path: Path) -> None:
             handle.write(f"## Page PDF {page.page_number}\n\n{page.text}\n\n")
 
 
+def _make_embedder(model: str) -> BaseEmbedder:
+    if model.startswith("text-embedding-"):
+        return OpenAIEmbedder(model=model)
+    return LocalEmbedder(model_name=model)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Indexation des documents bruts.")
     parser.add_argument("--raw-dir", default="data/raw", help="Dossier des PDF.")
@@ -63,6 +84,36 @@ def main() -> int:
     )
     parser.add_argument("--force", action="store_true", help="Réingérer même si inchangé.")
     parser.add_argument("--dry-run", action="store_true", help="Ne rien écrire sur disque.")
+    parser.add_argument("--embed", action="store_true", help="Calculer les embeddings.")
+    parser.add_argument(
+        "--embedding-model",
+        default="BAAI/bge-m3",
+        help="Modèle d'embedding local ou OpenAI.",
+    )
+    parser.add_argument(
+        "--store",
+        choices=("none", "chroma", "qdrant"),
+        default="none",
+        help="Magasin vectoriel cible.",
+    )
+    parser.add_argument("--collection-version", default="v1", help="Version de collection.")
+    parser.add_argument(
+        "--vectordb-path", default="data/vectordb", help="Dossier des index vectoriels."
+    )
+    parser.add_argument(
+        "--cache", default="data/cache/embeddings.sqlite", help="Cache SQLite."
+    )
+    parser.add_argument(
+        "--bm25", action="store_true", help="Construire l'index BM25 local."
+    )
+    parser.add_argument(
+        "--bm25-out", default="data/processed/bm25.json", help="Sortie BM25."
+    )
+    parser.add_argument(
+        "--manifest-out",
+        default="data/processed/index_manifest.json",
+        help="Sortie du manifeste.",
+    )
     args = parser.parse_args()
 
     raw_dir = Path(args.raw_dir)
@@ -138,6 +189,58 @@ def main() -> int:
 
     if not args.dry_run:
         save_state(state_path, states)
+
+    if not args.dry_run and (args.embed or args.bm25):
+        chunk_documents = load_chunk_documents(sorted(out_dir.glob("*.jsonl")))
+
+        if args.bm25:
+            bm25 = build_bm25(chunk_documents)
+            bm25.save(args.bm25_out)
+            print(f"BM25 : {len(bm25)} chunks → {args.bm25_out}")
+
+        if args.embed:
+            embedder = _make_embedder(args.embedding_model)
+            cache = EmbeddingCache(args.cache)
+            cached = CachedEmbedder(embedder, cache)
+            records = build_records(chunk_documents, cached)
+
+            stored = 0
+            if args.store == "chroma":
+                store = ChromaStore(
+                    Path(args.vectordb_path) / "chroma",
+                    embedding_model=embedder.model_name,
+                    collection_version=args.collection_version,
+                )
+                stored = store_records(records, store)
+            elif args.store == "qdrant":
+                store = QdrantStore(
+                    embedder.dimension,
+                    path=Path(args.vectordb_path) / "qdrant",
+                    embedding_model=embedder.model_name,
+                    collection_version=args.collection_version,
+                )
+                stored = store_records(records, store)
+
+            done_states = [state for state in states.values() if state.status == "done"]
+            manifest = build_manifest(
+                chunk_documents,
+                embedding_model=embedder.model_name,
+                embedding_dim=embedder.dimension,
+                chunker_version="v1",
+                corpus_hash=corpus_hash([state.sha256 for state in done_states]),
+                document_count=len(done_states),
+                version=args.collection_version,
+                config_snapshot={
+                    "store": args.store,
+                    "collection_version": args.collection_version,
+                },
+            )
+            manifest.save(args.manifest_out)
+            cache.close()
+            print(
+                f"Embeddings : {len(records)} chunks, {stored} stockés, "
+                f"manifeste → {args.manifest_out}"
+            )
 
     print(f"Total : {total_chunks} chunks")
     return 0

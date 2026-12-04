@@ -84,27 +84,27 @@
 
 ## Phase P2 — Embeddings & index
 
-- [ ] **T030** `embedding/base_embedder.py` : interface commune.
+- [x] **T030** `embedding/base_embedder.py` : interface commune.
       → `FR-017`
-- [ ] **T031** `embedding/local_embedder.py` : fastembed, `BAAI/bge-m3`, L2, préfixes.
+- [x] **T031** `embedding/local_embedder.py` : fastembed, `BAAI/bge-m3`, L2, préfixes.
       → `FR-017`, `FR-018`, `FR-019`
-- [ ] **T032** `embedding/openai_embedder.py` : API compatible, `text-embedding-3-large`.
+- [x] **T032** `embedding/openai_embedder.py` : API compatible, `text-embedding-3-large`.
       → `FR-017`
-- [ ] **T033** `embedding/embedding_cache.py` : SQLite, clé hash(texte+modèle).
+- [x] **T033** `embedding/embedding_cache.py` : SQLite, clé hash(texte+modèle).
       → `FR-020`
-- [ ] **T034** `indexing/base_store.py` : interface VectorStore (`upsert`, `search`,
+- [x] **T034** `indexing/base_store.py` : interface VectorStore (`upsert`, `search`,
       `delete`, `stats`).
       → `FR-022`
-- [ ] **T035** `indexing/chroma_store.py` : collection versionnée, distance cosinus.
+- [x] **T035** `indexing/chroma_store.py` : collection versionnée, distance cosinus.
       → `FR-022`, `FR-021`
-- [ ] **T036** `indexing/qdrant_store.py` : dense + sparse, payload, filtres.
+- [x] **T036** `indexing/qdrant_store.py` : dense + sparse, payload, filtres.
       → `FR-022`, `FR-023`
-- [ ] **T037** `indexing/bm25_index.py` : `rank_bm25` + tokenizer/stemmer FR.
+- [x] **T037** `indexing/bm25_index.py` : `rank_bm25` + tokenizer/stemmer FR.
       → `FR-023`
-- [ ] **T038** `scripts/build_index.py` : orchestration ingestion → embeddings → index.
+- [x] **T038** `scripts/build_index.py` : orchestration ingestion → embeddings → index.
       → `FR-022`
 - [ ] **T039** Tests : cache, parité Chroma/Qdrant, normalisation, versionnement.
-- [ ] **T040** Générer `index_manifest.json` (modèle, dimension, hash corpus, version
+- [x] **T040** Générer `index_manifest.json` (modèle, dimension, hash corpus, version
       chunker, paramètres).
       → `FR-055`
 

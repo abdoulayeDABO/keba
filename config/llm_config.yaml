@@ -1,0 +1,41 @@
+defaults:
+  provider: openai_compatible
+  temperature: 0
+  max_tokens: 1200
+  timeout_s: 60
+  max_retries: 3
+  api_key_env: LLM_API_KEY
+  fallback: []
+
+profiles:
+  local:
+    base_url: http://localhost:11434/v1
+    model: llama3.1:8b
+    small_model: llama3.2:3b
+    api_key_env: OLLAMA_API_KEY
+
+  staging:
+    base_url: https://api.groq.com/openai/v1
+    model: llama-3.3-70b-versatile
+    small_model: llama-3.1-8b-instant
+    api_key_env: GROQ_API_KEY
+    fallback:
+      - provider: openai_compatible
+        base_url: https://api.openai.com/v1
+        model: gpt-4o-mini
+        api_key_env: OPENAI_API_KEY
+
+  prod:
+    base_url: https://api.groq.com/openai/v1
+    model: llama-3.3-70b-versatile
+    small_model: llama-3.1-8b-instant
+    api_key_env: GROQ_API_KEY
+    fallback:
+      - provider: openai_compatible
+        base_url: https://api.openai.com/v1
+        model: gpt-4o-mini
+        api_key_env: OPENAI_API_KEY
+      - provider: openai_compatible
+        base_url: http://localhost:11434/v1
+        model: llama3.1:8b
+        api_key_env: OLLAMA_API_KEY

@@ -1,0 +1,358 @@
+[
+  {
+    "file": "COCC.pdf",
+    "pages": 102,
+    "chars": 352819,
+    "words": 54153,
+    "article_headings": 922,
+    "unique_articles": 922,
+    "duplicate_article_ids": 0,
+    "duplicate_examples": {},
+    "duplicate_pages": {},
+    "reference_variants": {
+      "AU/DCG": 196
+    },
+    "article_occurrences_anywhere": 984,
+    "pages_with_article": 93,
+    "articles_per_page": 9.04,
+    "toc_pages": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "printed_page_coverage": "102/102",
+    "printed_page_samples": {
+      "1": 1,
+      "2": 2,
+      "3": 3,
+      "4": 4,
+      "5": 5
+    },
+    "first_articles": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12"
+    ],
+    "last_articles": [
+      "823",
+      "824",
+      "825",
+      "826",
+      "826-1",
+      "826-2",
+      "826-3",
+      "826-4"
+    ],
+    "repeated_lines": [
+      {
+        "line": "sénégal",
+        "pages": 102
+      },
+      {
+        "line": "nouveau code des obligations civiles et commerciales",
+        "pages": 102
+      },
+      {
+        "line": "section il",
+        "pages": 26
+      },
+      {
+        "line": "section premiere",
+        "pages": 25
+      }
+    ]
+  },
+  {
+    "file": "CODE-DE-LA-FAMILLE.pdf",
+    "pages": 109,
+    "chars": 447813,
+    "words": 72651,
+    "article_headings": 852,
+    "unique_articles": 852,
+    "duplicate_article_ids": 0,
+    "duplicate_examples": {},
+    "duplicate_pages": {},
+    "reference_variants": {},
+    "article_occurrences_anywhere": 1042,
+    "pages_with_article": 103,
+    "articles_per_page": 7.82,
+    "toc_pages": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "printed_page_coverage": "109/109",
+    "printed_page_samples": {
+      "1": 1,
+      "2": 2,
+      "3": 3,
+      "4": 4,
+      "5": 5
+    },
+    "first_articles": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12"
+    ],
+    "last_articles": [
+      "847",
+      "848",
+      "849",
+      "850",
+      "851",
+      "852",
+      "853",
+      "854"
+    ],
+    "repeated_lines": [
+      {
+        "line": "code de la famille",
+        "pages": 109
+      },
+      {
+        "line": "sénégalais",
+        "pages": 109
+      }
+    ]
+  },
+  {
+    "file": "Code_electoral_partie_legislative.pdf",
+    "pages": 115,
+    "chars": 246724,
+    "words": 38332,
+    "article_headings": 355,
+    "unique_articles": 355,
+    "duplicate_article_ids": 0,
+    "duplicate_examples": {},
+    "duplicate_pages": {},
+    "reference_variants": {},
+    "article_occurrences_anywhere": 481,
+    "pages_with_article": 108,
+    "articles_per_page": 3.09,
+    "toc_pages": [],
+    "printed_page_coverage": "115/115",
+    "printed_page_samples": {
+      "1": 1,
+      "2": 2,
+      "3": 3,
+      "4": 4,
+      "5": 5
+    },
+    "first_articles": [
+      "L.1",
+      "L.2",
+      "L.3",
+      "L.4",
+      "L.5",
+      "L.6",
+      "L.7",
+      "L.8",
+      "L.9",
+      "L.10",
+      "L.11",
+      "L.12"
+    ],
+    "last_articles": [
+      "L.348",
+      "L.349",
+      "L.350",
+      "L.351",
+      "L.352",
+      "L.353",
+      "L.354",
+      "L.355"
+    ],
+    "repeated_lines": []
+  },
+  {
+    "file": "avant-projet-acte-uniforme-ohada-droit-du-travail.pdf",
+    "pages": 67,
+    "chars": 205201,
+    "words": 24083,
+    "article_headings": 283,
+    "unique_articles": 282,
+    "duplicate_article_ids": 1,
+    "duplicate_examples": {
+      "86": 2
+    },
+    "duplicate_pages": {
+      "86": [
+        25,
+        25
+      ]
+    },
+    "reference_variants": {},
+    "article_occurrences_anywhere": 593,
+    "pages_with_article": 59,
+    "articles_per_page": 4.22,
+    "toc_pages": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "printed_page_coverage": "67/67",
+    "printed_page_samples": {
+      "1": 1,
+      "2": 2,
+      "3": 3,
+      "4": 4,
+      "5": 5
+    },
+    "first_articles": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12"
+    ],
+    "last_articles": [
+      "276",
+      "277",
+      "278",
+      "279",
+      "280",
+      "281",
+      "282",
+      "283"
+    ],
+    "repeated_lines": [
+      {
+        "line": "audt_projet_02.10.2010.doc",
+        "pages": 67
+      }
+    ]
+  },
+  {
+    "file": "codedutravail.pdf",
+    "pages": 78,
+    "chars": 206574,
+    "words": 32006,
+    "article_headings": 288,
+    "unique_articles": 288,
+    "duplicate_article_ids": 0,
+    "duplicate_examples": {},
+    "duplicate_pages": {},
+    "reference_variants": {},
+    "article_occurrences_anywhere": 338,
+    "pages_with_article": 73,
+    "articles_per_page": 3.69,
+    "toc_pages": [],
+    "printed_page_coverage": "78/78",
+    "printed_page_samples": {
+      "1": 1,
+      "2": 2,
+      "3": 3,
+      "4": 4,
+      "5": 5
+    },
+    "first_articles": [
+      "L.1",
+      "L.2",
+      "L.3",
+      "L.4",
+      "L.5",
+      "L.6",
+      "L.7",
+      "L.8",
+      "L.9",
+      "L.10",
+      "L.11",
+      "L.12"
+    ],
+    "last_articles": [
+      "L.281",
+      "L.282",
+      "L.283",
+      "L.284",
+      "L.285",
+      "L.286",
+      "L.287",
+      "L.288"
+    ],
+    "repeated_lines": []
+  },
+  {
+    "file": "codepenal.pdf",
+    "pages": 108,
+    "chars": 310179,
+    "words": 50669,
+    "article_headings": 530,
+    "unique_articles": 530,
+    "duplicate_article_ids": 0,
+    "duplicate_examples": {},
+    "duplicate_pages": {},
+    "reference_variants": {},
+    "article_occurrences_anywhere": 571,
+    "pages_with_article": 104,
+    "articles_per_page": 4.91,
+    "toc_pages": [],
+    "printed_page_coverage": "108/108",
+    "printed_page_samples": {
+      "1": 1,
+      "2": 2,
+      "3": 3,
+      "4": 4,
+      "5": 5
+    },
+    "first_articles": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12"
+    ],
+    "last_articles": [
+      "431-63",
+      "431-64",
+      "431-65",
+      "432",
+      "433",
+      "434",
+      "435",
+      "436"
+    ],
+    "repeated_lines": []
+  }
+]

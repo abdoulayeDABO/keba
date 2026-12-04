@@ -1,0 +1,43 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+dist/
+build/
+*.egg-info/
+
+# Secrets & environnement
+.env
+.env.*
+!.env.example
+
+# Données brutes : seuls les liens (sources.txt) sont versionnés
+data/raw/*.pdf
+
+# Données générées
+data/processed/
+data/vectordb/
+data/cache/
+*.sqlite
+*.db
+
+# Frontend
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+
+# Logs
+*.log
+logs/
+
+# Caches modèles
+.cache/
+
+# OS / IDE
+.DS_Store
+.idea/
+.vscode/

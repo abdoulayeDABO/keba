@@ -1,0 +1,32 @@
+defaults:
+  rag_fusion:
+    enabled: true
+    n_variants: 4
+    max_variants: 4
+    variant_model: small
+  dense:
+    top_k: 5
+  bm25:
+    top_k: 5
+  fusion:
+    method: rrf
+    k: 60
+    weights:
+      dense: 0.6
+      bm25: 0.4
+  final:
+    top_n: 10
+    min_score: 0.25
+    deduplicate: true
+    parent_document: true
+  rerank:
+    enabled: false
+    top_n_before: 20
+    top_n_after: 5
+
+profiles:
+  local:
+    rag_fusion:
+      enabled: true
+  staging: {}
+  prod: {}

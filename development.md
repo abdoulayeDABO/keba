@@ -1,0 +1,150 @@
+# Kebaa — Développement
+
+## Prérequis
+
+- Python 3.12
+- `pip`
+- Git
+- (Optionnel) Docker, pour reproduire l'environnement de déploiement
+- (Optionnel) [Ollama](https://ollama.com/) pour le LLM local
+- (Optionnel) `poppler-utils` pour le script d'audit `pdftotext`
+- (Phase ultérieure) Node.js 20+ pour le frontend Next.js
+
+## Installation locale
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env
+```
+
+Renseigner les secrets dans `.env`. Les paramètres non sensibles restent dans
+`config/llm_config.yaml` et `config/retriever_config.yaml`.
+
+## Configuration
+
+Le profil est sélectionné par `APP_ENV` :
+
+```bash
+export APP_ENV=local    # Ollama + Chroma + bge-m3
+export APP_ENV=staging  # Groq/OpenAI + Qdrant
+export APP_ENV=prod     # Groq/OpenAI + Qdrant
+```
+
+Les YAML contiennent des sections `defaults` et `profiles` fusionnées au chargement.
+Les secrets ne sont jamais écrits dans les YAML : les fichiers indiquent seulement le nom
+de la variable à lire (`api_key_env`, `dsn_env`, etc.).
+
+### Variables d'environnement
+
+| Variable | Rôle |
+|---|---|
+| `APP_ENV` | Profil actif : `local`, `staging`, `prod` |
+| `OLLAMA_API_KEY` | Clé Ollama (valeur libre en local) |
+| `GROQ_API_KEY` | Clé Groq |
+| `OPENAI_API_KEY` | Clé OpenAI (LLM et embeddings cloud) |
+| `EMBEDDINGS_PROVIDER` | `fastembed` ou `openai` |
+| `EMBEDDINGS_MODEL` | Modèle d'embedding, ex. `BAAI/bge-m3` |
+| `VECTOR_STORE` | `chroma` ou `qdrant` |
+| `CHROMA_PATH` | Chemin local de Chroma |
+| `QDRANT_URL` | URL du service Qdrant |
+| `QDRANT_API_KEY` | Clé Qdrant |
+| `COHERE_API_KEY` | Reranking Cohere (optionnel) |
+| `LANGFUSE_PUBLIC_KEY` / `LANGFUSE_SECRET_KEY` | Observabilité Langfuse |
+| `ADMIN_API_KEY` | Endpoints d'administration (phase API) |
+
+## Structure du projet
+
+```
+kebaa/
+├── config/              # llm_config.yaml, retriever_config.yaml
+├── data/                # raw (PDF non versionnés), processed, vectordb
+├── src/
+│   ├── ingestion/       # loader.py, splitter.py
+│   ├── chunking/        # chunker.py, overlap_manager.py, metadata_tagger.py
+│   ├── embedding/       # base_embedder.py, openai_embedder.py, embedding_cache.py
+│   ├── retrieval/       # retriever.py, hybrid_retriever.py
+│   ├── reranking/       # base_reranker.py, cohere_reranker.py
+│   └── generation/      # prompt_builder.py, llm_client.py
+├── evaluation/          # retrieval_eval.py, answer_eval.py
+├── scripts/             # build_index.py, run_eval.py, ingest_documents.sh
+├── specs/               # spécifications et audits
+├── Dockerfile
+├── Makefile
+└── requirements.txt
+```
+
+Les modules s'importent avec `src` dans `PYTHONPATH` :
+
+```bash
+export PYTHONPATH=src
+```
+
+## Données et ingestion
+
+Les PDF ne sont **pas versionnés**. Seul `data/raw/sources.txt` contient les URLs
+d'origine. Télécharger les PDF listés puis les placer dans `data/raw/`.
+
+Construire les chunks :
+
+```bash
+PYTHONPATH=src python scripts/build_index.py --env local
+```
+
+Ou via le script d'ingestion :
+
+```bash
+bash scripts/ingest_documents.sh --env local
+```
+
+Le pipeline actuel extrait le texte avec PyMuPDF, découpe par article et produit les
+chunks. L'écriture dans Chroma/Qdrant et l'index BM25 sont les étapes suivantes.
+
+## Tests et qualité
+
+```bash
+make test
+make lint
+make format
+```
+
+Équivalents directs :
+
+```bash
+PYTHONPATH=src python -m pytest
+ruff check .
+mypy --ignore-missing-imports src evaluation
+```
+
+Les tests seront ajoutés au fur et à mesure de l'implémentation des modules.
+
+## Pre-commit
+
+```bash
+pre-commit install
+pre-commit run --all-files
+```
+
+Les hooks configurent `ruff`, `mypy`, `gitleaks` et `yamllint`. Aucun secret ne doit
+être commité.
+
+## API et frontend (phases ultérieures)
+
+L'arborescence actuelle couvre le cœur RAG. Quand l'API FastAPI sera ajoutée :
+
+```bash
+PYTHONPATH=src uvicorn src.api.app:app --reload --port 8000
+```
+
+Le frontend Next.js sera lancé séparément avec `npm run dev` et pointera vers
+`NEXT_PUBLIC_API_URL`.
+
+## Dépannage
+
+- **PyMuPDF manquant** : `pip install pymupdf`.
+- **Téléchargement de modèle lent** : le premier lancement de `fastembed` télécharge
+  `BAAI/bge-m3` ; prévoir de la place et une connexion stable.
+- **Ollama indisponible** : vérifier `http://localhost:11434` et le modèle
+  (`ollama pull llama3.1:8b`).
+- **Import `ingestion` introuvable** : vérifier `PYTHONPATH=src` ou utiliser le `Makefile`.

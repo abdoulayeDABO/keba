@@ -18,6 +18,8 @@ sourcée (article, code, page, URL) et accompagnée d'un avertissement juridique
 | [`specs/001-assistant-juridique-sn/contracts/openapi.yaml`](specs/001-assistant-juridique-sn/contracts/openapi.yaml) | Contrat d'API |
 | [`specs/001-assistant-juridique-sn/tasks.md`](specs/001-assistant-juridique-sn/tasks.md) | Tâches d'implémentation |
 | [`specs/001-assistant-juridique-sn/quickstart.md`](specs/001-assistant-juridique-sn/quickstart.md) | Commandes cibles |
+| [`development.md`](development.md) | Installation, développement local, tests |
+| [`deployment.md`](deployment.md) | Déploiement serveur, Docker, secrets |
 | [`specs/001-assistant-juridique-sn/data-quality-report.md`](specs/001-assistant-juridique-sn/data-quality-report.md) | Audit réel du corpus (spike) |
 
 ## Architecture cible

@@ -6,9 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from chunking.chunker import ArticleChunk, chunk_by_article
-from ingestion.cleaner import clean_pages, split_toc_pages
-from ingestion.loader import load_pdf, scan_raw_dir
+from chunking.chunker import ArticleChunk
 
 RAW = Path(__file__).resolve().parents[2] / "data" / "raw"
 
@@ -35,27 +33,13 @@ pytestmark = [
 ]
 
 
-@pytest.fixture(scope="module")
-def corpus_chunks() -> dict[str, list[ArticleChunk]]:
-    result: dict[str, list[ArticleChunk]] = {}
-    for document in scan_raw_dir(RAW):
-        pages = load_pdf(document.path)
-        body, _ = split_toc_pages(clean_pages(pages))
-        result[document.path.name] = chunk_by_article(
-            body,
-            {
-                "source": document.path.name,
-                "code": document.path.stem,
-                "url": document.url or "",
-            },
-        )
-    return result
-
-
 def test_article_counts_match_audit(corpus_chunks: dict[str, list[ArticleChunk]]) -> None:
     for filename, expected in EXPECTED_ARTICLES.items():
         chunks = corpus_chunks[filename]
-        assert len({chunk.parent_id for chunk in chunks}) == expected
+        articles = {
+            chunk.parent_id for chunk in chunks if chunk.chunk_type == "article"
+        }
+        assert len(articles) == expected
 
 
 def test_cocc_au_dcg_variants(corpus_chunks: dict[str, list[ArticleChunk]]) -> None:

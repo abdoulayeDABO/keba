@@ -106,8 +106,12 @@ PYTHONPATH=src python scripts/build_index.py --engine pdftotext
 ```
 
 Les chunks sont écrits dans `data/processed/<code>.jsonl` et `.md` ; les sommaires sont
-conservés séparément dans `<code>.toc.md`. L'écriture dans Chroma/Qdrant et l'index BM25
-sont les étapes suivantes.
+conservés séparément dans `<code>.toc.md`. Le découpage cible 700 tokens avec 80 de
+chevauchement (tiktoken si disponible, sinon approximation).
+
+L'ingestion est incrémentale : `data/processed/ingestion_state.json` mémorise le SHA-256
+de chaque document. Utiliser `--force` pour réingérer un document inchangé.
+L'écriture dans Chroma/Qdrant et l'index BM25 sont les étapes suivantes.
 
 ## Tests et qualité
 

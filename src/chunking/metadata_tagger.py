@@ -22,6 +22,7 @@ class ChunkMetadata:
     printed_page: int | None = None
     url: str | None = None
     status: str = "final"
+    chunk_type: str = "article"
 
 
 def tag_metadata(**values: Any) -> ChunkMetadata:

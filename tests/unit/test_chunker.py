@@ -90,3 +90,64 @@ def test_long_article_is_split_with_parent() -> None:
     assert len(chunks) > 1
     assert len({chunk.parent_id for chunk in chunks}) == 1
     assert [chunk.chunk_index for chunk in chunks] == list(range(len(chunks)))
+
+
+def test_long_article_is_split_by_tokens() -> None:
+    chunks = chunk_by_article(
+        [_page("Article 1\n" + "mot " * 200)],
+        {"code": "Test"},
+        max_tokens=20,
+        overlap_tokens=5,
+    )
+
+    assert len(chunks) > 1
+    assert len({chunk.parent_id for chunk in chunks}) == 1
+
+
+def test_hierarchy_is_attached_and_reset() -> None:
+    pages = [
+        _page(
+            "LIVRE PREMIER\nTITRE I\nCHAPITRE II\nSECTION 1\nArticle 1\nContenu.",
+            number=1,
+        ),
+        _page("LIVRE II\nArticle 2\nContenu.", number=2),
+    ]
+
+    chunks = chunk_by_article(pages)
+    first, second = chunks
+
+    assert first.livre == "LIVRE PREMIER"
+    assert first.titre == "TITRE I"
+    assert first.chapitre == "CHAPITRE II"
+    assert first.section == "SECTION 1"
+    assert second.livre == "LIVRE II"
+    assert second.titre is None
+    assert second.chapitre is None
+
+
+def test_lowercase_titre_does_not_break_article() -> None:
+    chunks = chunk_by_article(
+        [_page("TITRE I\nArticle 1\nTitre de séjour\nSuite de l'article.")]
+    )
+
+    assert len(chunks) == 1
+    assert "Titre de séjour" in chunks[0].text
+
+
+def test_annexe_is_a_dedicated_chunk() -> None:
+    chunks = chunk_by_article(
+        [_page("Article 1\nContenu.\nANNEXE I\nTexte de l'annexe.")]
+    )
+
+    assert [chunk.chunk_type for chunk in chunks] == ["article", "annexe"]
+    assert chunks[1].article == "ANNEXE I"
+    assert chunks[1].metadata["type"] == "annexe"
+
+
+def test_tableau_is_a_dedicated_chunk() -> None:
+    chunks = chunk_by_article(
+        [_page("Article 1\nContenu.\nTABLEAU 1\nLigne du tableau.")]
+    )
+
+    assert [chunk.chunk_type for chunk in chunks] == ["article", "tableau"]
+    assert chunks[1].article == "TABLEAU 1"

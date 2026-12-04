@@ -47,21 +47,21 @@
       `Article <n>`, `Article <n>er`, `ARTICLE PREMIER`, `Article L. premier`,
       `Article R.<n>`, `Article LO.<n>`).
       → `FR-005`
-- [ ] **T015** `chunking/metadata_tagger.py` : hiérarchie code/livre/titre/chapitre/
+- [x] **T015** `chunking/metadata_tagger.py` : hiérarchie code/livre/titre/chapitre/
       section, page, statut, URL.
       → `FR-006`, `FR-007`
-- [ ] **T016** `chunking/chunker.py` : découpage article → alinéas si > 700 tokens,
+- [x] **T016** `chunking/chunker.py` : découpage article → alinéas si > 700 tokens,
       overlap 80, parent-child.
       → `FR-011`, `FR-012`, `FR-014`
 - [x] **T017** Préfixe de contexte par chunk.
       → `FR-013`
-- [ ] **T018** Gérer tableaux/annexes en chunks `type=tableau|annexe`.
+- [x] **T018** Gérer tableaux/annexes en chunks `type=tableau|annexe`.
       → `FR-016`
 - [x] **T019** Écrire `data/processed/<code>.jsonl` + `<code>.md`.
       → `FR-009`
 - [x] **T020** Tagger l'avant-projet OHADA `statut=projet`.
       → `FR-010`
-- [ ] **T021** Ingestion incrémentale par hash (skip si inchangé).
+- [x] **T021** Ingestion incrémentale par hash (skip si inchangé).
       → `FR-008`
 - [ ] **T022** Tests unitaires : nettoyage, détection d'articles, chunking, cas 2
       colonnes. Snapshot des chunks des 6 codes.

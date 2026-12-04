@@ -1,4 +1,4 @@
-"""Stratégie de chunking : un chunk = un article."""
+"""Stratégie de chunking : un chunk = un article, une annexe ou un tableau."""
 
 from __future__ import annotations
 
@@ -6,7 +6,7 @@ import re
 from dataclasses import dataclass, field
 from typing import Any
 
-from chunking.overlap_manager import split_long_text
+from chunking.overlap_manager import split_long_text, split_long_text_by_tokens
 from ingestion.cleaner import is_toc_page
 from ingestion.loader import PageText
 
@@ -26,6 +26,20 @@ ARTICLE_RE = re.compile(
     re.IGNORECASE | re.VERBOSE,
 )
 
+HIERARCHY_RE = re.compile(
+    r"^\s*(LIVRE|TITRE|CHAPITRE|SECTION)\s+(.+?)\s*$",
+)
+
+ANNEXE_RE = re.compile(r"^ANNEXE\b", re.IGNORECASE)
+TABLE_RE = re.compile(r"^(?:TABLEAU|TABLE)\b", re.IGNORECASE)
+
+HIERARCHY_RESET: dict[str, tuple[str, ...]] = {
+    "livre": ("titre", "chapitre", "section"),
+    "titre": ("chapitre", "section"),
+    "chapitre": ("section",),
+    "section": (),
+}
+
 
 @dataclass(frozen=True, slots=True)
 class ArticleChunk:
@@ -42,6 +56,11 @@ class ArticleChunk:
     printed_page_start: int | None = None
     printed_page_end: int | None = None
     context_prefix: str = ""
+    livre: str | None = None
+    titre: str | None = None
+    chapitre: str | None = None
+    section: str | None = None
+    chunk_type: str = "article"
 
     @property
     def embedding_text(self) -> str:
@@ -63,8 +82,14 @@ def normalize_article(prefix: str | None, number: str, sub: str | None, ref: str
     return key
 
 
-def build_context_prefix(metadata: dict[str, Any], article: str) -> str:
+def build_context_prefix(
+    metadata: dict[str, Any],
+    article: str,
+    chunk_type: str = "article",
+) -> str:
     code = str(metadata.get("code") or metadata.get("source") or "Code")
+    if chunk_type != "article":
+        return f"{code} — {article}"
     title = metadata.get("title")
     label = f"{code} — {title}" if title else code
     return f"{label}, article {article}"
@@ -82,15 +107,37 @@ def _match_article(line: str) -> tuple[str, str | None] | None:
     return normalize_article(prefix, number, sub, reference), reference
 
 
+def _match_hierarchy(line: str) -> tuple[str, str] | None:
+    match = HIERARCHY_RE.match(line)
+    if match is None:
+        return None
+    kind = match.group(1).lower()
+    value = re.sub(r"\s+", " ", match.group(2)).strip()
+    if not value or len(value) > 120:
+        return None
+    return kind, f"{kind.upper()} {value}"
+
+
+def _match_special_section(line: str) -> tuple[str, str] | None:
+    stripped = line.strip()
+    if ANNEXE_RE.match(stripped):
+        return "annexe", stripped[:120]
+    if TABLE_RE.match(stripped):
+        return "tableau", stripped[:120]
+    return None
+
+
 def chunk_by_article(
     pages: list[PageText],
     metadata: dict[str, Any] | None = None,
     *,
     include_toc: bool = False,
-    max_chars: int = 2800,
+    max_tokens: int = 700,
+    overlap_tokens: int = 80,
+    max_chars: int | None = None,
     overlap_chars: int = 200,
 ) -> list[ArticleChunk]:
-    """Découpe le texte en chunks dont chacun démarre à un titre d'article."""
+    """Découpe le texte en chunks d'article, d'annexe ou de tableau."""
     base_metadata = dict(metadata or {})
     source = str(base_metadata.get("source") or base_metadata.get("code") or "document")
     printed_by_page = {page.page_number: page.printed_page for page in pages}
@@ -98,14 +145,22 @@ def chunk_by_article(
     chunks: list[ArticleChunk] = []
     current_article: str | None = None
     current_reference: str | None = None
+    current_type = "article"
     current_lines: list[tuple[int, str]] = []
     occurrences: dict[str, int] = {}
+    hierarchy: dict[str, str | None] = {
+        "livre": None,
+        "titre": None,
+        "chapitre": None,
+        "section": None,
+    }
 
     def flush() -> None:
-        nonlocal current_article, current_reference, current_lines
+        nonlocal current_article, current_reference, current_type, current_lines
         if current_article is None or not current_lines:
             current_article = None
             current_reference = None
+            current_type = "article"
             current_lines = []
             return
 
@@ -118,8 +173,17 @@ def chunk_by_article(
             parent_id = f"{source}:{current_article}:{occurrence}"
             printed_page_start = printed_by_page.get(page_start)
             printed_page_end = printed_by_page.get(page_end)
-            context_prefix = build_context_prefix(base_metadata, current_article)
-            parts = split_long_text(text, max_chars=max_chars, overlap_chars=overlap_chars)
+            context_prefix = build_context_prefix(
+                base_metadata, current_article, current_type
+            )
+            if max_chars is not None:
+                parts = split_long_text(
+                    text, max_chars=max_chars, overlap_chars=overlap_chars
+                )
+            else:
+                parts = split_long_text_by_tokens(
+                    text, max_tokens=max_tokens, overlap_tokens=overlap_tokens
+                )
 
             chunk_metadata = dict(base_metadata)
             chunk_metadata.update(
@@ -131,6 +195,11 @@ def chunk_by_article(
                     "pdf_page_end": page_end,
                     "printed_page_start": printed_page_start,
                     "printed_page_end": printed_page_end,
+                    "livre": hierarchy["livre"],
+                    "titre": hierarchy["titre"],
+                    "chapitre": hierarchy["chapitre"],
+                    "section": hierarchy["section"],
+                    "type": current_type,
                 }
             )
 
@@ -150,17 +219,39 @@ def chunk_by_article(
                         printed_page_start=printed_page_start,
                         printed_page_end=printed_page_end,
                         context_prefix=context_prefix,
+                        livre=hierarchy["livre"],
+                        titre=hierarchy["titre"],
+                        chapitre=hierarchy["chapitre"],
+                        section=hierarchy["section"],
+                        chunk_type=current_type,
                     )
                 )
 
         current_article = None
         current_reference = None
+        current_type = "article"
         current_lines = []
 
     for page in pages:
         if not include_toc and is_toc_page(page.text):
             continue
         for line in page.text.splitlines():
+            special = _match_special_section(line)
+            if special is not None:
+                flush()
+                current_type, current_article = special
+                current_lines = [(page.page_number, line)]
+                continue
+
+            hierarchy_match = _match_hierarchy(line)
+            if hierarchy_match is not None:
+                flush()
+                kind, label = hierarchy_match
+                hierarchy[kind] = label
+                for child in HIERARCHY_RESET[kind]:
+                    hierarchy[child] = None
+                continue
+
             matched = _match_article(line)
             if matched is not None:
                 article, reference = matched

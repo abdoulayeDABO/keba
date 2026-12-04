@@ -4,8 +4,9 @@ Assistant conversationnel francophone qui répond aux questions de droit sénég
 s'appuyant **exclusivement** sur un corpus de codes indexé localement. Chaque réponse est
 sourcée (article, code, page, URL) et accompagnée d'un avertissement juridique.
 
-> **Statut : socle initial.** Modules ingestion, chunking, embedding, retrieval,
-> reranking et génération en place.
+> **Statut : pipeline d'ingestion (P1) opérationnel.** Les 6 codes sont chargés, nettoyés
+> et découpés en chunks article/annexe/tableau, avec ingestion incrémentale par SHA-256.
+> Embeddings et index (P2) en cours.
 
 ## Documentation
 
@@ -24,7 +25,8 @@ sourcée (article, code, page, URL) et accompagnée d'un avertissement juridique
 
 ## Architecture cible
 
-- **Ingestion** : PDF → PyMuPDF → nettoyage → 1 chunk = 1 article (+ alinéas) → JSONL/Markdown.
+- **Ingestion** : PDF → PyMuPDF/pdftotext → nettoyage → 1 chunk = 1 article (+ alinéas,
+  700 tokens / 80 overlap) → JSONL/Markdown, avec état incrémental.
 - **Index** : embeddings (local `bge-m3` / cloud `text-embedding-3-large`) + BM25 →
   Chroma (local) / Qdrant (prod).
 - **Retrieval** : RAG Fusion (4 variantes) → dense + BM25 → RRF k=60 (0.6/0.4).

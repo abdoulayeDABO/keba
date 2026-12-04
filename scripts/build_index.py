@@ -17,6 +17,7 @@ from ingestion.loader import (
     load_pdf,
     scan_raw_dir,
 )
+from ingestion.state import IngestionState, is_unchanged, load_state, save_state
 
 
 def _chunk_payload(chunk: ArticleChunk) -> dict[str, Any]:
@@ -60,6 +61,7 @@ def main() -> int:
         default="auto",
         help="Moteur d'extraction PDF.",
     )
+    parser.add_argument("--force", action="store_true", help="Réingérer même si inchangé.")
     parser.add_argument("--dry-run", action="store_true", help="Ne rien écrire sur disque.")
     args = parser.parse_args()
 
@@ -76,22 +78,37 @@ def main() -> int:
         return 1
 
     out_dir = Path(args.out_dir)
+    state_path = out_dir / "ingestion_state.json"
+    states = load_state(state_path)
     if not args.dry_run:
         out_dir.mkdir(parents=True, exist_ok=True)
 
     total_chunks = 0
     for document in documents:
+        document_id = document.path.name
+        if not args.force and is_unchanged(states, document_id, document.sha256):
+            previous = states[document_id]
+            total_chunks += previous.chunks
+            print(f"{document_id} : inchangé, {previous.chunks} chunks")
+            continue
+
         try:
             pages = load_pdf(document.path, engine=args.engine)
         except DocumentLoadError as exc:
-            print(f"[ignoré] {document.path.name} : {exc}")
+            print(f"[ignoré] {document_id} : {exc}")
+            if not args.dry_run:
+                states[document_id] = IngestionState(
+                    document_id=document_id,
+                    sha256=document.sha256,
+                    status="failed",
+                )
             continue
 
         cleaned = clean_pages(pages)
         body_pages, toc_pages = split_toc_pages(cleaned)
-        status = "projet" if "ohada" in document.path.name.lower() else "final"
+        status = "projet" if "ohada" in document_id.lower() else "final"
         metadata = {
-            "source": document.path.name,
+            "source": document_id,
             "code": document.path.stem,
             "title": document.path.stem,
             "url": document.url or "",
@@ -106,11 +123,21 @@ def main() -> int:
             _write_markdown(chunks, out_dir / f"{stem}.md")
             if toc_pages:
                 _write_toc(toc_pages, out_dir / f"{stem}.toc.md")
+            states[document_id] = IngestionState(
+                document_id=document_id,
+                sha256=document.sha256,
+                status="done",
+                articles=len({chunk.parent_id for chunk in chunks}),
+                chunks=len(chunks),
+            )
 
         print(
-            f"{document.path.name} : {len(pages)} pages, "
+            f"{document_id} : {len(pages)} pages, "
             f"{len(toc_pages)} sommaire(s), {len(chunks)} chunks"
         )
+
+    if not args.dry_run:
+        save_state(state_path, states)
 
     print(f"Total : {total_chunks} chunks")
     return 0

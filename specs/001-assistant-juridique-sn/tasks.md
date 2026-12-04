@@ -110,23 +110,23 @@
 
 ## Phase P3 — Retrieval (RAG Fusion)
 
-- [ ] **T050** `retrieval/retriever.py` : recherche dense top-k avec filtres.
+- [x] **T050** `retrieval/retriever.py` : recherche dense top-k avec filtres.
       → `FR-025`, `FR-029`
-- [ ] **T051** `retrieval/query_variants.py` : 4 variantes via petit LLM, plafond.
+- [x] **T051** `retrieval/query_variants.py` : 4 variantes via petit LLM, plafond.
       → `FR-024`
-- [ ] **T052** `retrieval/hybrid_retriever.py` : dense + BM25 par variante.
+- [x] **T052** `retrieval/hybrid_retriever.py` : dense + BM25 par variante.
       → `FR-025`
-- [ ] **T053** `retrieval/fusion.py` : RRF k=60, poids 0.6/0.4, déduplication.
+- [x] **T053** `retrieval/fusion.py` : RRF k=60, poids 0.6/0.4, déduplication.
       → `FR-026`, `FR-027`
-- [ ] **T054** Sélection top_n final + seuil de pertinence + signal de refus.
+- [x] **T054** Sélection top_n final + seuil de pertinence + signal de refus.
       → `FR-028`, `FR-031`
-- [ ] **T055** Expansion synonymes/acronymes juridiques.
+- [x] **T055** Expansion synonymes/acronymes juridiques.
       → `FR-030`
-- [ ] **T056** Parent-document : récupérer l'article complet des hits.
+- [x] **T056** Parent-document : récupérer l'article complet des hits.
       → `FR-032`
-- [ ] **T057** Tests : RRF, déduplication, filtres, seuil, absence de HyDE.
+- [x] **T057** Tests : RRF, déduplication, filtres, seuil, absence de HyDE.
       → `FR-033`
-- [ ] **T058** Budget de latence par étape + bascule automatique en requête unique si
+- [x] **T058** Budget de latence par étape + bascule automatique en requête unique si
       dépassement.
       → `FR-057`
 

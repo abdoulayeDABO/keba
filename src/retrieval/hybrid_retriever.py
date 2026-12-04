@@ -1,4 +1,4 @@
-"""Recherche hybride : fusion RRF des classements dense et BM25."""
+"""Recherche hybride : RAG Fusion des classements dense et BM25."""
 
 from __future__ import annotations
 
@@ -6,11 +6,14 @@ import copy
 import os
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, cast
+from typing import Any, Mapping
 
 import yaml
 
+from retrieval.fusion import deduplicate_results, reciprocal_rank_fusion
+from retrieval.parent_resolver import ParentResolver
 from retrieval.retriever import Retriever, SearchResult
+from retrieval.synonyms import expand_query
 
 DEFAULT_CONFIG_PATH = Path(__file__).resolve().parents[2] / "config" / "retriever_config.yaml"
 
@@ -26,6 +29,7 @@ class RetrieverConfig:
     min_score: float = 0.25
     rag_fusion_enabled: bool = True
     rag_fusion_variants: int = 4
+    parent_document: bool = True
 
 
 def _deep_merge(base: dict[str, Any], override: dict[str, Any]) -> dict[str, Any]:
@@ -70,27 +74,14 @@ def load_retriever_config(
         min_score=float(final.get("min_score", 0.25)),
         rag_fusion_enabled=bool(rag_fusion.get("enabled", True)),
         rag_fusion_variants=int(rag_fusion.get("n_variants", 4)),
+        parent_document=bool(final.get("parent_document", True)),
     )
 
 
-def reciprocal_rank_fusion(
-    rankings: list[list[str]],
-    *,
-    k: int = 60,
-    weights: list[float] | None = None,
-) -> list[tuple[str, float]]:
-    """Fusionne des classements par Reciprocal Rank Fusion."""
-    if k <= 0:
-        raise ValueError("k doit être strictement positif.")
-    if weights is not None and len(weights) != len(rankings):
-        raise ValueError("weights doit avoir la même taille que rankings.")
-
-    scores: dict[str, float] = {}
-    for index, ranking in enumerate(rankings):
-        weight = weights[index] if weights is not None else 1.0
-        for rank, chunk_id in enumerate(ranking, start=1):
-            scores[chunk_id] = scores.get(chunk_id, 0.0) + weight / (k + rank)
-    return sorted(scores.items(), key=lambda item: item[1], reverse=True)
+@dataclass(frozen=True, slots=True)
+class RetrievalOutcome:
+    results: list[SearchResult]
+    refused: bool
 
 
 class HybridRetriever:
@@ -99,34 +90,86 @@ class HybridRetriever:
         dense: Retriever,
         bm25: Retriever,
         config: RetrieverConfig | None = None,
+        *,
+        parent_resolver: ParentResolver | None = None,
+        expand_queries: bool = True,
     ) -> None:
         self._dense = dense
         self._bm25 = bm25
         self._config = config or load_retriever_config()
+        self._parent_resolver = parent_resolver
+        self._expand_queries = expand_queries
 
-    def search(self, query: str, top_k: int | None = None) -> list[SearchResult]:
-        dense_results = [
-            result
-            for result in self._dense.search(query, self._config.dense_top_k)
-            if result.score >= self._config.min_score
-        ]
-        bm25_results = self._bm25.search(query, self._config.bm25_top_k)
-        rankings = [
-            [result.chunk_id for result in dense_results],
-            [result.chunk_id for result in bm25_results],
-        ]
-        fused = reciprocal_rank_fusion(
-            rankings,
-            k=self._config.rrf_k,
-            weights=[self._config.dense_weight, self._config.bm25_weight],
-        )
-        by_id = {result.chunk_id: result for result in dense_results + bm25_results}
-        limit = top_k if top_k is not None else self._config.final_top_n
-        return [
+    def search(
+        self,
+        query: str,
+        top_k: int | None = None,
+        filters: Mapping[str, Any] | None = None,
+    ) -> list[SearchResult]:
+        return self.search_variants([query], top_k=top_k, filters=filters)
+
+    def search_variants(
+        self,
+        variants: list[str],
+        top_k: int | None = None,
+        filters: Mapping[str, Any] | None = None,
+    ) -> list[SearchResult]:
+        rankings: list[list[str]] = []
+        weights: list[float] = []
+        by_id: dict[str, SearchResult] = {}
+
+        for variant in variants:
+            query = expand_query(variant) if self._expand_queries else variant
+            dense_results = [
+                result
+                for result in self._dense.search(
+                    query, self._config.dense_top_k, filters
+                )
+                if result.score >= self._config.min_score
+            ]
+            bm25_results = self._bm25.search(query, self._config.bm25_top_k, filters)
+
+            rankings.append([result.chunk_id for result in dense_results])
+            weights.append(self._config.dense_weight)
+            rankings.append([result.chunk_id for result in bm25_results])
+            weights.append(self._config.bm25_weight)
+
+            for result in dense_results + bm25_results:
+                by_id.setdefault(result.chunk_id, result)
+
+        fused = reciprocal_rank_fusion(rankings, k=self._config.rrf_k, weights=weights)
+        results = [
             SearchResult(
                 chunk_id=chunk_id,
                 score=score,
                 payload=by_id[chunk_id].payload,
             )
-            for chunk_id, score in fused[:limit]
+            for chunk_id, score in fused
         ]
+
+        if self._config.parent_document and self._parent_resolver is not None:
+            results = self._parent_resolver.resolve(results)
+        results = deduplicate_results(results, by_parent=self._config.parent_document)
+
+        limit = top_k if top_k is not None else self._config.final_top_n
+        return results[:limit]
+
+    def search_with_variants(
+        self,
+        query: str,
+        variants: list[str],
+        top_k: int | None = None,
+        filters: Mapping[str, Any] | None = None,
+    ) -> list[SearchResult]:
+        """Recherche en incluant la question originale et ses variantes."""
+        queries = [query] + [variant for variant in variants if variant != query]
+        return self.search_variants(queries, top_k=top_k, filters=filters)
+
+    def search_with_status(
+        self,
+        query: str,
+        top_k: int | None = None,
+        filters: Mapping[str, Any] | None = None,
+    ) -> RetrievalOutcome:
+        results = self.search(query, top_k=top_k, filters=filters)
+        return RetrievalOutcome(results=results, refused=not results)

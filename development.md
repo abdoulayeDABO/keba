@@ -65,9 +65,11 @@ kebaa/
 │   ├── chunking/        # chunker.py, overlap_manager.py, metadata_tagger.py
 │   ├── embedding/       # local_embedder.py, openai_embedder.py, cache
 │   ├── indexing/        # chroma_store.py, qdrant_store.py, bm25_index.py
-│   ├── retrieval/       # retriever.py, hybrid_retriever.py
+│   ├── retrieval/       # dense, BM25, RAG Fusion, variantes
 │   ├── reranking/       # base_reranker.py, cohere_reranker.py
-│   └── generation/      # prompt_builder.py, llm_client.py
+│   ├── generation/      # llm_client.py, prompt_builder.py, citations
+│   └── rag/             # pipeline.py (orchestration de bout en bout)
+├── prompts/             # answer.jinja, query_variants.jinja, rewrite.jinja
 ├── evaluation/          # retrieval_eval.py, answer_eval.py
 ├── scripts/             # build_index.py, run_eval.py, ingest_documents.sh
 ├── specs/               # spécifications et audits

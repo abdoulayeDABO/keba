@@ -4,9 +4,9 @@ Assistant conversationnel francophone qui répond aux questions de droit sénég
 s'appuyant **exclusivement** sur un corpus de codes indexé localement. Chaque réponse est
 sourcée (article, code, page, URL) et accompagnée d'un avertissement juridique.
 
-> **Statut : socle RAG (P1–P3) opérationnel.** Les 6 codes sont chargés, nettoyés et
-> découpés en chunks article/annexe/tableau. Embeddings locaux/cloud, cache SQLite, index
-> Chroma/Qdrant, BM25, manifeste, variantes de requête et retrieval hybride RRF en place.
+> **Statut : pipeline RAG (P1–P4) opérationnel.** Les 6 codes sont chargés, indexés et
+> interrogeables : embeddings locaux/cloud, Chroma/Qdrant, BM25, RAG Fusion, génération
+> citée avec vérification des citations, refus explicite et streaming.
 
 ## Documentation
 

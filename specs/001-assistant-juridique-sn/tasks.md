@@ -132,26 +132,26 @@
 
 ## Phase P4 — Génération
 
-- [ ] **T060** `generation/llm_client.py` : adaptateur OpenAI-compatible + streaming.
+- [x] **T060** `generation/llm_client.py` : adaptateur OpenAI-compatible + streaming.
       → `FR-042`, `FR-040`
-- [ ] **T061** `prompts/answer.jinja` : ancrage strict, citations, disclaimer, ton.
+- [x] **T061** `prompts/answer.jinja` : ancrage strict, citations, disclaimer, ton.
       → `FR-034`, `FR-035`, `FR-036`, `FR-039`
-- [ ] **T062** `prompts/query_variants.jinja` et `prompts/rewrite.jinja`.
+- [x] **T062** `prompts/query_variants.jinja` et `prompts/rewrite.jinja`.
       → `FR-024`, `FR-037`
-- [ ] **T063** `generation/prompt_builder.py` : injecter sources + métadonnées.
+- [x] **T063** `generation/prompt_builder.py` : injecter sources + métadonnées.
       → `FR-034`
-- [ ] **T064** `generation/citation_checker.py` : vérifier chaque citation dans l'index.
+- [x] **T064** `generation/citation_checker.py` : vérifier chaque citation dans l'index.
       → `FR-038`
-- [ ] **T065** `rag/pipeline.py` : orchestration reformulation → retrieval → génération
+- [x] **T065** `rag/pipeline.py` : orchestration reformulation → retrieval → génération
       → vérification → réponse.
       → `FR-035`
-- [ ] **T066** Politique de refus explicite (sources insuffisantes / hors corpus).
+- [x] **T066** Politique de refus explicite (sources insuffisantes / hors corpus).
       → `FR-041`
-- [ ] **T067** Tests : refus, citations valides, multi-tours, streaming (LLM mocké).
-- [ ] **T068** Défense prompt injection : contexte délimité, consignes prioritaires,
+- [x] **T067** Tests : refus, citations valides, multi-tours, streaming (LLM mocké).
+- [x] **T068** Défense prompt injection : contexte délimité, consignes prioritaires,
       taille d'entrée bornée + tests d'injection.
       → `FR-056`, `NFR-015`
-- [ ] **T069** Chaîne de repli LLM (Groq → OpenAI → Ollama) + timeouts.
+- [x] **T069** Chaîne de repli LLM (Groq → OpenAI → Ollama) + timeouts.
       → `FR-058`
 
 ## Phase P5 — API

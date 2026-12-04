@@ -26,3 +26,12 @@ def test_retriever_config_local() -> None:
 def test_unknown_profile_is_rejected() -> None:
     with pytest.raises(ValueError, match="Profil"):
         load_llm_config(env="inconnu")
+
+
+def test_llm_config_prod_fallback() -> None:
+    config = load_llm_config(env="prod")
+
+    assert [provider.model for provider in config.fallback] == [
+        "gpt-4o-mini",
+        "llama3.1:8b",
+    ]

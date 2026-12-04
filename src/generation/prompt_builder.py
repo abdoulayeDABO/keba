@@ -3,34 +3,16 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from functools import lru_cache
+from pathlib import Path
 
 from jinja2 import Template
 
-PROMPT_TEMPLATE = Template(
-    """Tu es un assistant juridique sénégalais. Réponds uniquement à partir des sources fournies.
-
-Règles :
-- Cite chaque affirmation avec le numéro de source entre crochets, par exemple [1].
-- Si les sources ne permettent pas de répondre, dis-le explicitement.
-- Réponds dans la langue de la question.
-- Termine par le rappel : « Cette réponse est informative et ne remplace pas un avis juridique. »
-{% if technical %}- Fournis un niveau de détail technique (références, articles, nuances).{% else %}- Vulgarise sans perdre la précision juridique.{% endif %}
-
-{% if history %}
-Historique :
-{% for turn in history %}{{ turn.role }} : {{ turn.content }}
-{% endfor %}
-{% endif %}
-Sources :
-{% for source in sources %}[{{ loop.index }}] {{ source.citation }}
-{{ source.text }}
-{% if source.url %}URL : {{ source.url }}
-{% endif %}
-{% endfor %}
-
-Question : {{ question }}
-"""
+DEFAULT_TEMPLATE_PATH = (
+    Path(__file__).resolve().parents[2] / "prompts" / "answer.jinja"
 )
+MAX_QUESTION_CHARS = 2000
+MAX_SOURCE_CHARS = 6000
 
 
 @dataclass(frozen=True, slots=True)
@@ -38,6 +20,14 @@ class Source:
     citation: str
     text: str
     url: str | None = None
+    code: str | None = None
+    article: str | None = None
+    page: int | None = None
+
+
+@lru_cache(maxsize=4)
+def _load_template(path: str) -> Template:
+    return Template(Path(path).read_text(encoding="utf-8"))
 
 
 def build_prompt(
@@ -46,14 +36,33 @@ def build_prompt(
     *,
     history: list[dict[str, str]] | None = None,
     technical: bool = False,
+    template_path: str | Path | None = None,
 ) -> str:
-    if not question.strip():
+    question = question.strip()
+    if not question:
         raise ValueError("La question ne peut pas être vide.")
+    if len(question) > MAX_QUESTION_CHARS:
+        raise ValueError(
+            f"La question dépasse la taille maximale de {MAX_QUESTION_CHARS} caractères."
+        )
     if not sources:
         raise ValueError("Au moins une source est requise.")
-    return PROMPT_TEMPLATE.render(
-        question=question.strip(),
-        sources=sources,
+
+    bounded_sources = [
+        Source(
+            citation=source.citation,
+            text=source.text[:MAX_SOURCE_CHARS],
+            url=source.url,
+            code=source.code,
+            article=source.article,
+            page=source.page,
+        )
+        for source in sources
+    ]
+    template = _load_template(str(template_path or DEFAULT_TEMPLATE_PATH))
+    return template.render(
+        question=question,
+        sources=bounded_sources,
         history=history or [],
         technical=technical,
     )

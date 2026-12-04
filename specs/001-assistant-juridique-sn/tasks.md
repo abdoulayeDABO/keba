@@ -32,18 +32,18 @@
 
 ## Phase P1 — Ingestion
 
-- [ ] **T010** `ingestion/loader.py` : scanner `data/raw`, lire `sources.txt`, calculer
+- [x] **T010** `ingestion/loader.py` : scanner `data/raw`, lire `sources.txt`, calculer
       le SHA-256, associer URL ↔ fichier.
       → `FR-001`, `FR-007`
-- [ ] **T011** Extraction PyMuPDF page par page avec ordre de lecture.
+- [x] **T011** Extraction PyMuPDF page par page avec ordre de lecture.
       → `FR-002`
-- [ ] **T012** `ingestion/cleaner.py` : retirer en-têtes/pieds, `page X/Y`, copyright,
+- [x] **T012** `ingestion/cleaner.py` : retirer en-têtes/pieds, `page X/Y`, copyright,
       corriger les césures et espaces.
       → `FR-003`
-- [ ] **T013** Détecter et exclure les sommaires / tables des matières de l'index de
+- [x] **T013** Détecter et exclure les sommaires / tables des matières de l'index de
       réponse ; les stocker séparément.
       → `FR-004`
-- [ ] **T014** `chunking/chunker.py` : détection des articles (`Article L.<n>`,
+- [x] **T014** `chunking/chunker.py` : détection des articles (`Article L.<n>`,
       `Article <n>`, `Article <n>er`, `ARTICLE PREMIER`, `Article L. premier`,
       `Article R.<n>`, `Article LO.<n>`).
       → `FR-005`
@@ -53,32 +53,32 @@
 - [ ] **T016** `chunking/chunker.py` : découpage article → alinéas si > 700 tokens,
       overlap 80, parent-child.
       → `FR-011`, `FR-012`, `FR-014`
-- [ ] **T017** Préfixe de contexte par chunk.
+- [x] **T017** Préfixe de contexte par chunk.
       → `FR-013`
 - [ ] **T018** Gérer tableaux/annexes en chunks `type=tableau|annexe`.
       → `FR-016`
-- [ ] **T019** Écrire `data/processed/<code>.jsonl` + `<code>.md`.
+- [x] **T019** Écrire `data/processed/<code>.jsonl` + `<code>.md`.
       → `FR-009`
-- [ ] **T020** Tagger l'avant-projet OHADA `statut=projet`.
+- [x] **T020** Tagger l'avant-projet OHADA `statut=projet`.
       → `FR-010`
 - [ ] **T021** Ingestion incrémentale par hash (skip si inchangé).
       → `FR-008`
 - [ ] **T022** Tests unitaires : nettoyage, détection d'articles, chunking, cas 2
       colonnes. Snapshot des chunks des 6 codes.
       → `NFR-008`, `NFR-009`
-- [ ] **T023** Supporter les sous-articles (`431-1`, `431 - 3`) et les variantes
+- [x] **T023** Supporter les sous-articles (`431-1`, `431 - 3`) et les variantes
       `ARTICLE X AU/DCG` (`reference`).
       → `FR-005`, `FR-006`
-- [ ] **T024** Disambiguïser les numéros répétés dans la source via `occurrence`
+- [x] **T024** Disambiguïser les numéros répétés dans la source via `occurrence`
       (ex. OHADA `Article 86`).
       → `FR-061`
-- [ ] **T025** Stocker `pdf_page` et `printed_page` séparément, dans les chunks et les
+- [x] **T025** Stocker `pdf_page` et `printed_page` séparément, dans les chunks et les
       citations.
       → `FR-062`
-- [ ] **T026** Tests de non-régression de la détection de sommaire : ne pas exclure
+- [x] **T026** Tests de non-régression de la détection de sommaire : ne pas exclure
       « contrôle sommaire » ni « sommaires, d'enlèvement ».
       → `FR-004`
-- [ ] **T027** Tests golden : seuils de détection par code (≥ 95 %), COCC 196 AU/DCG,
+- [x] **T027** Tests golden : seuils de détection par code (≥ 95 %), COCC 196 AU/DCG,
       pénal 431-1…431-65, OHADA double 86.
       → `NFR-014`
 

@@ -11,7 +11,13 @@ class ChunkMetadata:
     source: str
     code: str
     title: str | None = None
+    livre: str | None = None
+    titre: str | None = None
+    chapitre: str | None = None
+    section: str | None = None
     article: str | None = None
+    reference: str | None = None
+    occurrence: int = 1
     pdf_page: int | None = None
     printed_page: int | None = None
     url: str | None = None

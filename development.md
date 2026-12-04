@@ -98,8 +98,16 @@ Ou via le script d'ingestion :
 bash scripts/ingest_documents.sh --env local
 ```
 
-Le pipeline actuel extrait le texte avec PyMuPDF, découpe par article et produit les
-chunks. L'écriture dans Chroma/Qdrant et l'index BM25 sont les étapes suivantes.
+Le pipeline extrait le texte avec PyMuPDF et bascule automatiquement sur `pdftotext`
+si PyMuPDF n'est pas installé. Forcer un moteur :
+
+```bash
+PYTHONPATH=src python scripts/build_index.py --engine pdftotext
+```
+
+Les chunks sont écrits dans `data/processed/<code>.jsonl` et `.md` ; les sommaires sont
+conservés séparément dans `<code>.toc.md`. L'écriture dans Chroma/Qdrant et l'index BM25
+sont les étapes suivantes.
 
 ## Tests et qualité
 
@@ -117,7 +125,8 @@ ruff check .
 mypy --ignore-missing-imports src evaluation
 ```
 
-Les tests seront ajoutés au fur et à mesure de l'implémentation des modules.
+Les tests couvrent le nettoyage, la détection d'articles, le chunking, les métriques et
+un contrôle golden du corpus local (ignoré si les PDF sont absents).
 
 ## Pre-commit
 

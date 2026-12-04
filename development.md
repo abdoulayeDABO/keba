@@ -52,7 +52,8 @@ de la variable à lire (`api_key_env`, `dsn_env`, etc.).
 | `QDRANT_API_KEY` | Clé Qdrant |
 | `COHERE_API_KEY` | Reranking Cohere (optionnel) |
 | `LANGFUSE_PUBLIC_KEY` / `LANGFUSE_SECRET_KEY` | Observabilité Langfuse |
-| `ADMIN_API_KEY` | Endpoints d'administration (phase API) |
+| `ADMIN_API_KEY` | Endpoints d'administration (`X-Admin-Key`) |
+| `CORS_ORIGINS` | Origines autorisées, séparées par des virgules |
 
 ## Structure du projet
 
@@ -68,7 +69,8 @@ kebaa/
 │   ├── retrieval/       # dense, BM25, RAG Fusion, variantes
 │   ├── reranking/       # base_reranker.py, cohere_reranker.py
 │   ├── generation/      # llm_client.py, prompt_builder.py, citations
-│   └── rag/             # pipeline.py (orchestration de bout en bout)
+│   ├── rag/             # pipeline.py (orchestration de bout en bout)
+│   └── api/             # app.py, routes/, schémas Pydantic
 ├── prompts/             # answer.jinja, query_variants.jinja, rewrite.jinja
 ├── evaluation/          # retrieval_eval.py, answer_eval.py
 ├── scripts/             # build_index.py, run_eval.py, ingest_documents.sh
@@ -171,14 +173,24 @@ pre-commit run --all-files
 Les hooks configurent `ruff`, `mypy`, `gitleaks` et `yamllint`. Aucun secret ne doit
 être commité.
 
-## API et frontend (phases ultérieures)
+## API
 
-L'arborescence actuelle couvre le cœur RAG. Quand l'API FastAPI sera ajoutée :
+Lancer l'API FastAPI :
 
 ```bash
-PYTHONPATH=src uvicorn src.api.app:app --reload --port 8000
+export ADMIN_API_KEY=dev-secret
+PYTHONPATH=src uvicorn api.app:app --reload --port 8000
 ```
 
+Endpoints principaux :
+
+- `GET /api/v1/health`
+- `GET /api/v1/codes`
+- `POST /api/v1/query` (JSON ou `Accept: text/event-stream` pour le SSE)
+- `POST /api/v1/feedback`
+- `POST /api/v1/ingest` et `POST /api/v1/eval` (en-tête `X-Admin-Key`)
+
+La documentation interactive est disponible sur `http://localhost:8000/docs`.
 Le frontend Next.js sera lancé séparément avec `npm run dev` et pointera vers
 `NEXT_PUBLIC_API_URL`.
 

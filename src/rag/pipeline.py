@@ -21,6 +21,16 @@ DISCLAIMER = "Cette réponse est informative et ne remplace pas un avis juridiqu
 
 
 @dataclass(frozen=True, slots=True)
+class PreparedRAG:
+    question: str
+    variants: list[str]
+    results: list[SearchResult]
+    sources: list[Source]
+    prompt: str | None
+    refused: bool
+
+
+@dataclass(frozen=True, slots=True)
 class RAGAnswer:
     answer: str
     sources: list[Source]
@@ -88,22 +98,24 @@ class RAGPipeline:
             filters=filters,
         )
 
-    def answer(
+    def prepare(
         self,
         question: str,
         *,
         history: list[dict[str, str]] | None = None,
         technical: bool = False,
         filters: Mapping[str, Any] | None = None,
-    ) -> RAGAnswer:
+    ) -> PreparedRAG:
         variants = self._variants(question)
         results = self._retrieve(question, variants, filters)
         if not results:
-            return RAGAnswer(
-                answer=REFUSAL_MESSAGE,
-                sources=[],
-                refused=True,
+            return PreparedRAG(
+                question=question,
                 variants=variants,
+                results=[],
+                sources=[],
+                prompt=None,
+                refused=True,
             )
 
         sources = self._sources(results)
@@ -113,23 +125,60 @@ class RAGPipeline:
             history=history,
             technical=technical,
         )
-        raw = self._llm.complete([{"role": "user", "content": prompt}])
-        citation_check = check_citations(raw, len(sources))
+        return PreparedRAG(
+            question=question,
+            variants=variants,
+            results=results,
+            sources=sources,
+            prompt=prompt,
+            refused=False,
+        )
+
+    def answer(
+        self,
+        question: str,
+        *,
+        history: list[dict[str, str]] | None = None,
+        technical: bool = False,
+        filters: Mapping[str, Any] | None = None,
+    ) -> RAGAnswer:
+        prepared = self.prepare(
+            question,
+            history=history,
+            technical=technical,
+            filters=filters,
+        )
+        if prepared.refused or prepared.prompt is None:
+            return RAGAnswer(
+                answer=REFUSAL_MESSAGE,
+                sources=prepared.sources,
+                refused=True,
+                variants=prepared.variants,
+            )
+
+        raw = self._llm.complete([{"role": "user", "content": prepared.prompt}])
+        citation_check = check_citations(raw, len(prepared.sources))
         if not citation_check.is_valid:
             return RAGAnswer(
                 answer=REFUSAL_MESSAGE,
-                sources=sources,
+                sources=prepared.sources,
                 refused=True,
                 citation_check=citation_check,
-                variants=variants,
+                variants=prepared.variants,
             )
         return RAGAnswer(
             answer=raw,
-            sources=sources,
+            sources=prepared.sources,
             refused=False,
             citation_check=citation_check,
-            variants=variants,
+            variants=prepared.variants,
         )
+
+    def stream_prepared(self, prepared: PreparedRAG) -> Iterator[str]:
+        if prepared.refused or prepared.prompt is None:
+            yield REFUSAL_MESSAGE
+            return
+        yield from self._llm.stream([{"role": "user", "content": prepared.prompt}])
 
     def stream(
         self,
@@ -139,17 +188,10 @@ class RAGPipeline:
         technical: bool = False,
         filters: Mapping[str, Any] | None = None,
     ) -> Iterator[str]:
-        variants = self._variants(question)
-        results = self._retrieve(question, variants, filters)
-        if not results:
-            yield REFUSAL_MESSAGE
-            return
-
-        sources = self._sources(results)
-        prompt = build_prompt(
+        prepared = self.prepare(
             question,
-            sources,
             history=history,
             technical=technical,
+            filters=filters,
         )
-        yield from self._llm.stream([{"role": "user", "content": prompt}])
+        yield from self.stream_prepared(prepared)

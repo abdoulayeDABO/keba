@@ -2,14 +2,14 @@
 
 ## Vue d'ensemble
 
-Le projet contient aujourd'hui un pipeline d'ingestion batch (PDF → chunks) et les
-briques de retrieval/génération. L'API FastAPI, le frontend Next.js et la persistance
-relationnelle seront ajoutés dans les phases suivantes.
+Le projet contient le pipeline d'ingestion batch (PDF → chunks), l'indexation, le
+retrieval hybride, la génération citée et l'API FastAPI. Le frontend Next.js et la
+persistance relationnelle seront ajoutés dans les phases suivantes.
 
 Deux modes de déploiement sont prévus :
 
 1. **Pipeline batch** : exécution ponctuelle ou planifiée de l'ingestion sur un serveur.
-2. **Application complète** (phase ultérieure) : API + frontend + Qdrant + base
+2. **Application API + frontend** (frontend en phase ultérieure) : API + Qdrant + base
    relationnelle derrière un reverse proxy HTTPS.
 
 ## Préparation du serveur
@@ -95,8 +95,7 @@ docker exec -it ollama ollama pull llama3.1:8b
 
 ## Déploiement cible (API + frontend)
 
-Une fois l'API et le frontend disponibles, le déploiement visé est un
-`docker compose` avec :
+Le déploiement visé est un `docker compose` avec :
 
 - `api` : FastAPI exposé sur `8000`
 - `frontend` : Next.js
@@ -144,7 +143,7 @@ Tester la restauration avant toute mise en production.
 
 - `.env` en `chmod 600`, jamais commité.
 - Clés API révoquées si elles ont été exposées.
-- Endpoints d'administration protégés par `X-Admin-Key` (phase API).
+- Endpoints d'administration protégés par `X-Admin-Key`.
 - CORS restreint aux domaines autorisés.
 - Rate limiting par IP sur l'API.
 - Logs sans données personnelles ; rétention 90 jours.

@@ -156,19 +156,19 @@
 
 ## Phase P5 — API
 
-- [ ] **T070** `api/app.py` : FastAPI, `/api/v1`, CORS restreint, middleware rate limit.
+- [x] **T070** `api/app.py` : FastAPI, `/api/v1`, CORS restreint, middleware rate limit.
       → `FR-043`, `FR-045`, `FR-046`
-- [ ] **T071** `api/routes/query.py` : POST `/query`, SSE + JSON.
+- [x] **T071** `api/routes/query.py` : POST `/query`, SSE + JSON.
       → `FR-040`, `FR-043`
-- [ ] **T072** `api/routes/health.py`, `codes.py`.
+- [x] **T072** `api/routes/health.py`, `codes.py`.
       → `FR-043`
-- [ ] **T073** `api/routes/ingest.py` + `eval.py` protégés par `X-Admin-Key`.
+- [x] **T073** `api/routes/ingest.py` + `eval.py` protégés par `X-Admin-Key`.
       → `FR-044`
-- [ ] **T074** `api/routes/feedback.py`.
+- [x] **T074** `api/routes/feedback.py`.
       → `FR-053`
-- [ ] **T075** Schémas Pydantic alignés sur `contracts/openapi.yaml`.
+- [x] **T075** Schémas Pydantic alignés sur `contracts/openapi.yaml`.
       → `FR-043`
-- [ ] **T076** Tests de contrat (validation contre OpenAPI) + tests d'intégration.
+- [x] **T076** Tests de contrat (validation contre OpenAPI) + tests d'intégration.
 
 ## Phase P6 — Frontend
 

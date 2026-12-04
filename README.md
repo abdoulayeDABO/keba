@@ -4,8 +4,8 @@ Assistant conversationnel francophone qui répond aux questions de droit sénég
 s'appuyant **exclusivement** sur un corpus de codes indexé localement. Chaque réponse est
 sourcée (article, code, page, URL) et accompagnée d'un avertissement juridique.
 
-> **Statut : phase de spécification.** Aucun code métier n'est encore implémenté.
-> Voir [`specs/001-assistant-juridique-sn/`](specs/001-assistant-juridique-sn/).
+> **Statut : socle initial.** Modules ingestion, chunking, embedding, retrieval,
+> reranking et génération en place.
 
 ## Documentation
 
@@ -19,7 +19,6 @@ sourcée (article, code, page, URL) et accompagnée d'un avertissement juridique
 | [`specs/001-assistant-juridique-sn/tasks.md`](specs/001-assistant-juridique-sn/tasks.md) | Tâches d'implémentation |
 | [`specs/001-assistant-juridique-sn/quickstart.md`](specs/001-assistant-juridique-sn/quickstart.md) | Commandes cibles |
 | [`specs/001-assistant-juridique-sn/data-quality-report.md`](specs/001-assistant-juridique-sn/data-quality-report.md) | Audit réel du corpus (spike) |
-| [`.specify/memory/constitution.md`](.specify/memory/constitution.md) | Principes non négociables |
 
 ## Architecture cible
 

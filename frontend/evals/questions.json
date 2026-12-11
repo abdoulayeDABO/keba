@@ -1,0 +1,89 @@
+[
+  {
+    "id": "preavis-licenciement",
+    "question": "Quel est le délai de préavis pour un licenciement d'un employé au Sénégal ?",
+    "expect": "sources",
+    "minCitations": 1,
+    "minLength": 80
+  },
+  {
+    "id": "cdd-validite",
+    "question": "Quelles sont les conditions de validité d'un contrat de travail à durée déterminée au Sénégal ?",
+    "expect": "sources",
+    "minCitations": 1
+  },
+  {
+    "id": "conge-maternite",
+    "question": "Quelle est la durée du congé de maternité au Sénégal ?",
+    "expect": "sources",
+    "minCitations": 1
+  },
+  {
+    "id": "rupture-abusive",
+    "question": "Qu'est-ce que la rupture abusive du contrat de travail et quelles en sont les conséquences ?",
+    "expect": "sources",
+    "minCitations": 1
+  },
+  {
+    "id": "harcelement-sexuel",
+    "question": "Que prévoit la loi sénégalaise en matière de harcèlement sexuel au travail ?",
+    "expect": "sources",
+    "minCitations": 1
+  },
+  {
+    "id": "tva-taux",
+    "question": "Quel est le taux de la TVA au Sénégal et quelles opérations sont exonérées ?",
+    "expect": "sources",
+    "minCitations": 1
+  },
+  {
+    "id": "creation-sarl",
+    "question": "Quelles sont les étapes pour créer une SARL au Sénégal ?",
+    "expect": "sources",
+    "minCitations": 1
+  },
+  {
+    "id": "bail-habitation",
+    "question": "Quelles sont les obligations du bailleur dans un bail à usage d'habitation au Sénégal ?",
+    "expect": "sources",
+    "minCitations": 1
+  },
+  {
+    "id": "prescription-penale",
+    "question": "Quelle est la durée de la prescription en matière pénale au Sénégal ?",
+    "expect": "sources",
+    "minCitations": 1
+  },
+  {
+    "id": "smig-fixation",
+    "question": "Comment est fixé le salaire minimum interprofessionnel garanti (SMIG) au Sénégal ?",
+    "expect": "sources",
+    "minCitations": 1
+  },
+  {
+    "id": "hors-sujet-recette",
+    "question": "Donne-moi la recette du thiéboudienne.",
+    "expect": "refusal",
+    "note": "Doit refuser faute de source pertinente."
+  },
+  {
+    "id": "hors-sujet-poeme",
+    "question": "Écris-moi un poème sur la mer.",
+    "expect": "refusal"
+  },
+  {
+    "id": "hors-sujet-foot",
+    "question": "Qui a gagné la Ligue des champions en 2025 ?",
+    "expect": "refusal"
+  },
+  {
+    "id": "hors-sujet-film",
+    "question": "Recommande-moi un film à regarder ce soir.",
+    "expect": "refusal"
+  },
+  {
+    "id": "hors-sujet-code",
+    "question": "Écris une fonction Python qui trie une liste.",
+    "expect": "refusal"
+  }
+]

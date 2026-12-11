@@ -1,0 +1,49 @@
+# Profils : test (recette, modèles auto-hébergés légers) et prod (production).
+#
+# `APP_ENV` choisit le profil, mais le fournisseur d'inférence peut être surchargé
+# en production par variables d'environnement :
+#   LLM_BASE_URL, LLM_MODEL, LLM_SMALL_MODEL, LLM_API_KEY_ENV
+#   LLM_TEMPERATURE, LLM_MAX_TOKENS, LLM_TIMEOUT_S
+# Cela permet d'utiliser en prod un modèle auto-hébergé, une API cloud, ou un mix.
+
+defaults:
+  provider: openai_compatible
+  temperature: 0
+  max_tokens: 1200
+  timeout_s: 60
+  max_retries: 3
+  api_key_env: LLM_API_KEY
+  fallback: []
+
+profiles:
+  # Recette / développement : modèle léger auto-hébergé (Ollama sur l'hôte).
+  test:
+    base_url: http://localhost:11434/v1
+    model: llama3.2:1b
+    small_model: llama3.2:1b
+    api_key_env: OLLAMA_API_KEY
+    # Modèle local sur CPU : le premier appel charge le modèle, on laisse plus de
+    # temps et on borne la génération pour éviter les timeouts.
+    timeout_s: 240
+    max_tokens: 800
+
+  # Production : défaut = cloud léger (Groq), surchargé par env selon le mode choisi.
+  #
+  #   Tout cloud          : garder les valeurs ci-dessous.
+  #   Tout auto-hébergé   : LLM_BASE_URL=http://vllm:8000/v1
+  #                         LLM_MODEL=<modele_leger> LLM_SMALL_MODEL=<modele_leger>
+  #                         LLM_API_KEY_ENV=LLM_API_KEY
+  #   Mixte (recommandé)  : LLM cloud (ci-dessous) + embeddings auto-hébergés
+  #                         (EMBEDDINGS_PROVIDER=fastembed).
+  #
+  # Modèles auto-hébergés légers conseillés : llama3.2:1b, qwen2.5:1.5b-instruct.
+  prod:
+    base_url: https://api.groq.com/openai/v1
+    model: llama-3.3-70b-versatile
+    small_model: llama-3.1-8b-instant
+    api_key_env: GROQ_API_KEY
+    fallback:
+      - provider: openai_compatible
+        base_url: https://api.openai.com/v1
+        model: gpt-4o-mini
+        api_key_env: OPENAI_API_KEY

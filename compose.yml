@@ -1,0 +1,41 @@
+# Socle commun.
+#   Dev  : `docker compose up` charge automatiquement compose.override.yml.
+#   Prod : `docker compose -f compose.yml -f compose.prod.yml --env-file .env.prod up -d --build`.
+services:
+  api:
+    build:
+      context: .
+      dockerfile: docker/api.Dockerfile
+      # Cible de production ; compose.override.yml repasse sur `dev`.
+      target: prod
+    environment:
+      PYTHONPATH: /app/src
+    volumes:
+      - ./data:/app/data
+      - ./config:/app/config:ro
+      - ./prompts:/app/prompts:ro
+    expose:
+      - "8000"
+    networks:
+      - keba
+
+  web:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      # Cible de production ; compose.override.yml repasse sur `dev`.
+      target: runner
+      args:
+        NEXT_PUBLIC_API_URL: ""
+        NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-http://localhost:3000}
+    environment:
+      API_URL: http://api:8000
+    expose:
+      - "3000"
+    depends_on:
+      - api
+    networks:
+      - keba
+
+networks:
+  keba:

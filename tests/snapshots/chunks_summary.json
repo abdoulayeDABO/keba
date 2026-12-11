@@ -1,0 +1,39 @@
+{
+  "COCC.pdf": {
+    "articles": 922,
+    "types": {
+      "article": 922
+    }
+  },
+  "CODE-DE-LA-FAMILLE.pdf": {
+    "articles": 852,
+    "types": {
+      "annexe": 1,
+      "article": 852
+    }
+  },
+  "Code_electoral_partie_legislative.pdf": {
+    "articles": 355,
+    "types": {
+      "article": 355
+    }
+  },
+  "avant-projet-acte-uniforme-ohada-droit-du-travail.pdf": {
+    "articles": 283,
+    "types": {
+      "article": 283
+    }
+  },
+  "codedutravail.pdf": {
+    "articles": 288,
+    "types": {
+      "article": 288
+    }
+  },
+  "codepenal.pdf": {
+    "articles": 530,
+    "types": {
+      "article": 530
+    }
+  }
+}

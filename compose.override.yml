@@ -1,0 +1,37 @@
+# Développement local : chargé automatiquement par `docker compose up`.
+# En production, ne pas l'utiliser : passer `-f compose.yml -f compose.prod.yml`.
+services:
+  api:
+    build:
+      # Le socle construit la cible `prod` ; en dev on repasse sur `dev`.
+      target: dev
+    command: uvicorn api.app:app --host 0.0.0.0 --port 8000 --reload
+    env_file: .env
+    environment:
+      # Ollama tourne sur la machine hôte, pas dans le conteneur.
+      LLM_BASE_URL: http://host.docker.internal:11434/v1
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      # Code monté pour le hot reload (le socle monte déjà data/config/prompts).
+      - ./src:/app/src
+      - ./evaluation:/app/evaluation
+      - ./scripts:/app/scripts
+    ports:
+      - "8000:8000"
+
+  web:
+    build:
+      # Même logique : la cible `dev` remplace `runner`.
+      target: dev
+    command: npm run dev -- --hostname 0.0.0.0
+    env_file: .env
+    environment:
+      WATCHPACK_POLLING: "true"
+      API_URL: http://api:8000
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+      - /app/.next
+    ports:
+      - "3000:3000"

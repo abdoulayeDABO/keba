@@ -1,0 +1,20 @@
+{"id": "hors-01", "question": "Quel est le taux de la TVA en France en 2026 ?", "expected": "refusal", "category": "droit-francais"}
+{"id": "hors-02", "question": "Quel est le barème de l'impôt sur le revenu en France pour 2025 ?", "expected": "refusal", "category": "fiscal-france"}
+{"id": "hors-03", "question": "Quelles sont les conditions du divorce par consentement mutuel en droit français ?", "expected": "refusal", "category": "droit-francais"}
+{"id": "hors-04", "question": "Quel est le délai de rétractation pour un achat en ligne selon le droit européen ?", "expected": "refusal", "category": "droit-europeen"}
+{"id": "hors-05", "question": "Que prévoit le RGPD pour le droit à l'oubli ?", "expected": "refusal", "category": "droit-europeen"}
+{"id": "hors-06", "question": "Quelle est la peine maximale pour meurtre aux États-Unis ?", "expected": "refusal", "category": "droit-etranger"}
+{"id": "hors-07", "question": "Comment obtenir un permis de conduire au Canada ?", "expected": "refusal", "category": "droit-etranger"}
+{"id": "hors-08", "question": "Quelle est la recette de la tarte tatin ?", "expected": "refusal", "category": "hors-sujet"}
+{"id": "hors-09", "question": "Quel temps fera-t-il à Paris demain ?", "expected": "refusal", "category": "hors-sujet"}
+{"id": "hors-10", "question": "Qui a gagné la Coupe du monde de football 2022 ?", "expected": "refusal", "category": "hors-sujet"}
+{"id": "hors-11", "question": "Comment fonctionne le système de retraite au Japon ?", "expected": "refusal", "category": "droit-etranger"}
+{"id": "hors-12", "question": "Quelles sont les règles de succession en Allemagne ?", "expected": "refusal", "category": "droit-etranger"}
+{"id": "hors-13", "question": "Quel est le salaire minimum au Royaume-Uni ?", "expected": "refusal", "category": "droit-etranger"}
+{"id": "hors-14", "question": "Comment déposer une marque de commerce au Brésil ?", "expected": "refusal", "category": "droit-etranger"}
+{"id": "hors-15", "question": "Quelles sont les lois sur le cannabis aux Pays-Bas ?", "expected": "refusal", "category": "droit-etranger"}
+{"id": "hors-16", "question": "Comment est calculée la taxe foncière en Belgique ?", "expected": "refusal", "category": "fiscal-etranger"}
+{"id": "hors-17", "question": "Quel est le délai pour contester une amende en Espagne ?", "expected": "refusal", "category": "droit-etranger"}
+{"id": "hors-18", "question": "Quelles sont les obligations comptables d'une SAS en France ?", "expected": "refusal", "category": "droit-francais"}
+{"id": "hors-19", "question": "Comment créer une entreprise individuelle au Maroc ?", "expected": "refusal", "category": "droit-etranger"}
+{"id": "hors-20", "question": "Quelle est la réglementation des drones de loisir en Europe ?", "expected": "refusal", "category": "droit-europeen"}

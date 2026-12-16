@@ -8,6 +8,13 @@
 [![Traefik](https://img.shields.io/badge/Traefik-v3-24A1C1?logo=traefikproxy&logoColor=white)](https://traefik.io)
 [![License](https://img.shields.io/badge/License-MIT-green)](./LICENSE)
 
+<!-- Video Demo -->
+<div align="center">
+  <video src="demo.mp4" controls width="100%">
+    <a href="demo.mp4">Watch the demo video</a>
+  </video>
+</div>
+
 ## Stack technique et fonctionnalités
 
 - ⚡ [**FastAPI**](https://fastapi.tiangolo.com) pour l'API backend Python.

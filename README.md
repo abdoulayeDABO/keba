@@ -8,12 +8,16 @@
 [![Traefik](https://img.shields.io/badge/Traefik-v3-24A1C1?logo=traefikproxy&logoColor=white)](https://traefik.io)
 [![License](https://img.shields.io/badge/License-MIT-green)](./LICENSE)
 
+## Demo
 <!-- Video Demo -->
-<div align="center">
+<!-- <div align="center">
   <video src="demo.mp4" controls width="100%">
     <a href="demo.mp4">Watch the demo video</a>
   </video>
-</div>
+</div> -->
+
+https://github.com/user-attachments/assets/be4980c8-be10-4aaf-8500-2833784b0621
+
 
 ## Stack technique et fonctionnalités
 

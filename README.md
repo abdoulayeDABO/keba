@@ -16,8 +16,8 @@
   </video>
 </div> -->
 
-https://github.com/user-attachments/assets/be4980c8-be10-4aaf-8500-2833784b0621
-
+<!-- https://github.com/user-attachments/assets/be4980c8-be10-4aaf-8500-2833784b0621 -->
+<video src="https://github.com/user-attachments/assets/be4980c8-be10-4aaf-8500-2833784b0621" width="100%" controls></video>
 
 ## Stack technique et fonctionnalités
 
